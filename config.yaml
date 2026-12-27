@@ -1,0 +1,16 @@
+# Every experiment reads this file, so a result can always be traced to its settings.
+seed: 42
+
+origin_model:
+  n_estimators: 300
+  learning_rate: 0.04
+  num_leaves: 15
+  min_child_samples: 80
+  subsample: 0.8
+  subsample_freq: 1
+  colsample_bytree: 0.6
+  reg_lambda: 5.0
+
+# The person may be interrupted in at most this share of normal tasks. It sets the threshold.
+interrupted_tasks: 0.05
+bootstrap_samples: 1000

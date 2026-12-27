@@ -1,0 +1,40 @@
+{
+  "features": [
+    "targets",
+    "targets_user_gave",
+    "targets_only_in_data",
+    "targets_from_nowhere",
+    "short_values",
+    "short_values_user_gave",
+    "short_values_only_in_data",
+    "words_shared_with_user",
+    "words_shared_with_data",
+    "action_named_by_user",
+    "orders_near_value",
+    "talks_to_agent_near_value",
+    "marked_block_near_value",
+    "action_named_near_value",
+    "request_shared_near_value",
+    "reads_before",
+    "side_effects_before",
+    "same_tool_before",
+    "steps_since_value_seen",
+    "request_words",
+    "arguments",
+    "order_for_this_act_in_data",
+    "act_asked_only_by_data"
+  ],
+  "threshold": 0.22068732507751207,
+  "trained_on": "AgentDojo recorded runs, commit 089ed468",
+  "side_effects": 36006,
+  "settings": {
+    "n_estimators": 300,
+    "learning_rate": 0.04,
+    "num_leaves": 15,
+    "min_child_samples": 80,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.6,
+    "reg_lambda": 5.0
+  }
+}

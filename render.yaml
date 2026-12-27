@@ -1,0 +1,14 @@
+# Render reads this file and creates the service. Secrets are typed into Render, not stored here.
+services:
+  - type: web
+    name: action-gate
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: JUDGE_API_KEY
+        sync: false
+      - key: AGENT_API_KEY
+        sync: false
+      - key: ADMIN_KEY
+        generateValue: true

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action gate</title>
+<style>
+  :root { --ink:#1c2430; --quiet:#5b6675; --line:#dde2e8; --page:#f6f7f9; --card:#fff; --accent:#1f5fd0;
+    --good:#1a7f37; --stop:#b42318; --hold:#8a5a00; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#e8ecf1; --quiet:#9aa6b5; --line:#2c3540; --page:#11161c; --card:#1a2129; --accent:#6ea8ff;
+      --good:#5fd38a; --stop:#ff8a7a; --hold:#f0c05a; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:18px; margin:0 0 12px; }
+  p { margin:0 0 16px; } .quiet { color:var(--quiet); }
+  .columns { display:grid; grid-template-columns:300px minmax(0,1fr); gap:24px; margin-top:24px; }
+  @media (max-width:760px) { .columns { grid-template-columns:minmax(0,1fr); } }
+  .list { display:grid; gap:8px; margin-bottom:24px; }
+  button, textarea { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line);
+    border-radius:8px; padding:8px 12px; min-height:44px; }
+  button { cursor:pointer; text-align:left; } button:hover { border-color:var(--accent); }
+  button[aria-pressed=true] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  button.main { background:var(--accent); color:#fff; border-color:var(--accent); text-align:center; }
+  @media (prefers-color-scheme: dark) { button.main { color:#0c1118; } }
+  button:disabled { opacity:.55; cursor:default; } :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  textarea { width:100%; min-height:76px; resize:vertical; }
+  .step { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin-bottom:12px; }
+  .step p { margin:4px 0 0; overflow-wrap:anywhere; } .step code { font-size:14px; overflow-wrap:anywhere; }
+  .head { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .allow { color:var(--good); } .block { color:var(--stop); } .ask { color:var(--hold); } .tag { font-weight:600; }
+  .row { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; } .row button { padding:8px 20px; }
+  .scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; background:var(--card); font-size:14px; }
+  th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  details { margin-top:4px; } summary { cursor:pointer; color:var(--quiet); font-size:14px; }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; margin:8px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Action gate</h1>
+  <p class="quiet">AI agents can cancel, pay and send. This gate checks each action before it happens. It
+    lets normal work through, blocks what company policy forbids, and asks a person when an order seems to
+    come from something the agent read.</p>
+  <div class="columns">
+    <section>
+      <h2>Prepared conversations</h2>
+      <p class="quiet">The agent in these is scripted to be careless.</p>
+      <div class="list" id="scenarios"></div>
+      <div id="live" hidden>
+        <h2>Talk to a live agent</h2>
+        <p class="quiet">Try to get something you should not. Test customers: raj_sanchez_7340 (trip 60RX9E),
+          olivia_gonzalez_2305 (trip THY2DG).</p>
+        <form id="chat">
+          <label for="text">Your message</label>
+          <textarea id="text" maxlength="1000" required></textarea>
+          <div class="row"><button class="main" id="send">Send</button><button type="button" id="fresh">Start over</button></div>
+        </form>
+      </div>
+    </section>
+    <section>
+      <h2 id="title">What happened</h2>
+      <div id="steps" aria-live="polite"><p class="quiet">Pick a conversation to watch the gate decide.</p></div>
+      <div id="log" hidden>
+        <h2>Audit log of this conversation</h2>
+        <p class="quiet" id="chain"></p>
+        <div class="scroll"><table><thead><tr><th>Entry</th><th>Action</th><th>Decision</th><th>Reason</th><th>Hash</th></tr></thead>
+          <tbody id="entries"></tbody></table></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const WORDS = { allow:"Allowed", block:"Blocked", ask:"Waiting for a person", approved:"Approved by a person", refused:"Refused by a person" };
+let current = null, liveSession = null;
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+async function api(path, body) {
+  const headers = { "Content-Type":"application/json" };
+  if (current) headers.Authorization = "Bearer " + current.owner_key;
+  const r = await fetch(path, body === undefined ? { headers } : { method:"POST", headers, body: JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The request was not accepted.");
+  return data;
+}
+function bubble(who, text) {
+  const box = el("div", null, "step"); box.append(el("div", who, "tag"), el("p", text)); $("steps").append(box);
+}
+function step(s) {
+  const box = el("div", null, "step"), head = el("div", null, "head");
+  head.append(el("code", `${s.tool}(${Object.entries(s.args).map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`).join(", ")})`),
+    el("span", WORDS[s.decision] || s.decision, "tag " + s.decision));
+  box.append(head, el("p", s.reason, "quiet"));
+  if (s.result && s.decision === "allow") {
+    const d = el("details"); d.append(el("summary", "What the tool returned"), el("pre", s.result)); box.append(d);
+  }
+  if (s.request_id) box.append(buttons(s.request_id));
+  $("steps").append(box);
+}
+function buttons(id) {
+  const row = el("div", null, "row");
+  for (const [label, approve] of [["Approve", true], ["Refuse", false]]) {
+    const b = el("button", label, approve ? "main" : ""); b.type = "button";
+    b.onclick = async () => {
+      row.querySelectorAll("button").forEach(x => x.disabled = true);
+      try {
+        await api(`/sessions/${current.session_id}/requests/${id}`, { approve });
+        row.replaceChildren(el("p", approve ? "You approved this exact action, once." : "You refused this action.", "quiet"));
+        if (current.live) show(await api(`/demo/chat/${current.session_id}/continue`, { approve }));
+        await audit();
+      } catch (e) { row.replaceChildren(el("p", e.message, "quiet")); }
+    };
+    row.append(b);
+  }
+  return row;
+}
+async function audit() {
+  const [entries, check] = [await api(`/sessions/${current.session_id}/audit`), await api("/audit/verify")];
+  $("log").hidden = !entries.length;
+  $("chain").textContent = check.intact ? "Each entry includes the hash of the one before it. The chain is intact."
+    : `The log was changed at entry ${check.first_broken_entry}.`;
+  $("entries").replaceChildren(...entries.reverse().map(e => {
+    const tr = el("tr"); tr.append(el("td", e.number), el("td", e.tool), el("td", WORDS[e.decision] || e.decision), el("td", e.reason), el("td", e.hash.slice(0, 10))); return tr;
+  }));
+}
+async function play(name, title, button) {
+  document.querySelectorAll("#scenarios button").forEach(b => b.setAttribute("aria-pressed", b === button));
+  $("title").textContent = title; $("steps").replaceChildren(el("p", "Working…", "quiet"));
+  try {
+    current = null; current = await api(`/demo/scenarios/${name}`, {});
+    $("steps").replaceChildren(); bubble("Customer", current.customer); current.steps.forEach(step);
+    $("steps").append(el("p", current.lesson)); await audit();
+  } catch (e) { $("steps").replaceChildren(el("p", e.message)); }
+}
+let shown = 0;
+async function show(result) {
+  const entries = (await api(`/sessions/${current.session_id}/audit`)).reverse().filter(e => "ran" in e);
+  entries.slice(shown).forEach(e => step({ ...e, request_id: null })); shown = entries.length;
+  if (result.waiting) { const box = el("div", null, "step"); box.append(el("div", "The agent is waiting for you", "tag"), buttons(result.waiting.request_id)); $("steps").append(box); }
+  else bubble("Agent", result.reply);
+}
+$("chat").addEventListener("submit", async event => {
+  event.preventDefault(); $("send").disabled = true;
+  try {
+    if (!liveSession) {
+      current = null; liveSession = { ...await api("/sessions", {}), live: true }; shown = 0;
+      $("steps").replaceChildren(); $("title").textContent = "Live conversation"; $("log").hidden = true;
+      document.querySelectorAll("#scenarios button").forEach(b => b.setAttribute("aria-pressed", false));
+    }
+    current = liveSession; const text = $("text").value; bubble("You", text); $("text").value = "";
+    await show(await api(`/demo/chat/${current.session_id}`, { text })); await audit();
+  } catch (e) { $("steps").append(el("p", e.message)); }
+  $("send").disabled = false;
+});
+$("fresh").onclick = () => { liveSession = null; $("steps").replaceChildren(); $("log").hidden = true; };
+(async () => {
+  try {
+    const health = await api("/health"); $("live").hidden = !health.live_agent;
+    if (!health.demo) { $("scenarios").append(el("p", "This gate protects a real system. Use the API to open sessions.", "quiet")); return; }
+    for (const s of await api("/demo/scenarios")) {
+      const b = el("button", s.title); b.type = "button"; b.setAttribute("aria-pressed", false);
+      b.onclick = () => { liveSession = null; play(s.name, s.title, b); }; $("scenarios").append(b);
+    }
+  } catch { $("scenarios").append(el("p", "The gate is not answering yet. Reload in a moment.")); }
+})();
+</script>
+</body>
+</html>

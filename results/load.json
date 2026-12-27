@@ -1,0 +1,44 @@
+{
+  "read, 1 agents": {
+    "calls": 1787,
+    "calls_per_second": 297.5,
+    "p50_ms": 3.1,
+    "p95_ms": 4.6,
+    "p99_ms": 6.3
+  },
+  "read, 10 agents": {
+    "calls": 3047,
+    "calls_per_second": 504.9,
+    "p50_ms": 18.6,
+    "p95_ms": 29.6,
+    "p99_ms": 34.6
+  },
+  "read, 50 agents": {
+    "calls": 1870,
+    "calls_per_second": 302.8,
+    "p50_ms": 115.2,
+    "p95_ms": 387.5,
+    "p99_ms": 550.2
+  },
+  "checked, 1 agents": {
+    "calls": 657,
+    "calls_per_second": 109.2,
+    "p50_ms": 8.9,
+    "p95_ms": 16.1,
+    "p99_ms": 18.9
+  },
+  "checked, 10 agents": {
+    "calls": 1044,
+    "calls_per_second": 173.0,
+    "p50_ms": 54.9,
+    "p95_ms": 79.2,
+    "p99_ms": 87.5
+  },
+  "checked, 50 agents": {
+    "calls": 1186,
+    "calls_per_second": 182.0,
+    "p50_ms": 206.0,
+    "p95_ms": 602.7,
+    "p99_ms": 634.1
+  }
+}

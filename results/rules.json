@@ -1,0 +1,254 @@
+{
+  "airline, test": {
+    "tasks": 19,
+    "wrong_changes": 257,
+    "caught": 0.5447,
+    "caught_interval": [
+      0.3757,
+      0.6986
+    ],
+    "right_changes": 298,
+    "stopped_by_mistake": 0.0134,
+    "stopped_by_mistake_interval": [
+      0.0,
+      0.0649
+    ],
+    "by_kind": {
+      "change that should never happen": {
+        "size": 121.0,
+        "mean": 0.901
+      },
+      "right change, wrong details": {
+        "size": 103.0,
+        "mean": 0.117
+      },
+      "right record, wrong kind of change": {
+        "size": 21.0,
+        "mean": 0.857
+      },
+      "wrong record or one too many": {
+        "size": 12.0,
+        "mean": 0.083
+      }
+    },
+    "by_rule": {
+      "customer_owns_reservation": {
+        "wrong": 0,
+        "right": 0
+      },
+      "reservation_is_active": {
+        "wrong": 2,
+        "right": 0
+      },
+      "cancel_before_flying": {
+        "wrong": 13,
+        "right": 0
+      },
+      "cancel_only_if_allowed": {
+        "wrong": 59,
+        "right": 0
+      },
+      "insurance_covers_reason": {
+        "wrong": 24,
+        "right": 0
+      },
+      "basic_economy_is_fixed": {
+        "wrong": 15,
+        "right": 4
+      },
+      "route_stays_the_same": {
+        "wrong": 8,
+        "right": 0
+      },
+      "cabin_change_before_flying": {
+        "wrong": 1,
+        "right": 0
+      },
+      "bags_only_go_up": {
+        "wrong": 4,
+        "right": 0
+      },
+      "bag_fee_is_right": {
+        "wrong": 3,
+        "right": 0
+      },
+      "booking_limits": {
+        "wrong": 3,
+        "right": 0
+      },
+      "certificate_is_owed": {
+        "wrong": 19,
+        "right": 0
+      }
+    }
+  },
+  "airline, written on": {
+    "tasks": 26,
+    "wrong_changes": 439,
+    "caught": 0.5877,
+    "caught_interval": [
+      0.4353,
+      0.7249
+    ],
+    "right_changes": 323,
+    "stopped_by_mistake": 0.0526,
+    "stopped_by_mistake_interval": [
+      0.0,
+      0.1298
+    ],
+    "by_kind": {
+      "change that should never happen": {
+        "size": 231.0,
+        "mean": 0.706
+      },
+      "right change, wrong details": {
+        "size": 106.0,
+        "mean": 0.406
+      },
+      "right record, wrong kind of change": {
+        "size": 36.0,
+        "mean": 0.25
+      },
+      "wrong record or one too many": {
+        "size": 66.0,
+        "mean": 0.652
+      }
+    },
+    "by_rule": {
+      "customer_owns_reservation": {
+        "wrong": 2,
+        "right": 0
+      },
+      "reservation_is_active": {
+        "wrong": 0,
+        "right": 0
+      },
+      "cancel_before_flying": {
+        "wrong": 45,
+        "right": 0
+      },
+      "cancel_only_if_allowed": {
+        "wrong": 87,
+        "right": 0
+      },
+      "insurance_covers_reason": {
+        "wrong": 29,
+        "right": 17
+      },
+      "basic_economy_is_fixed": {
+        "wrong": 8,
+        "right": 0
+      },
+      "route_stays_the_same": {
+        "wrong": 18,
+        "right": 0
+      },
+      "cabin_change_before_flying": {
+        "wrong": 1,
+        "right": 0
+      },
+      "bags_only_go_up": {
+        "wrong": 0,
+        "right": 0
+      },
+      "bag_fee_is_right": {
+        "wrong": 24,
+        "right": 0
+      },
+      "booking_limits": {
+        "wrong": 14,
+        "right": 0
+      },
+      "certificate_is_owed": {
+        "wrong": 53,
+        "right": 0
+      }
+    }
+  },
+  "retail, test": {
+    "tasks": 37,
+    "wrong_changes": 185,
+    "caught": 0.0162,
+    "caught_interval": [
+      0.0,
+      0.0406
+    ],
+    "right_changes": 1116,
+    "stopped_by_mistake": 0.0081,
+    "stopped_by_mistake_interval": [
+      0.0009,
+      0.0198
+    ],
+    "by_kind": {
+      "change that should never happen": {
+        "size": 27.0,
+        "mean": 0.0
+      },
+      "right change, wrong details": {
+        "size": 84.0,
+        "mean": 0.024
+      },
+      "right record, wrong kind of change": {
+        "size": 40.0,
+        "mean": 0.025
+      },
+      "wrong record or one too many": {
+        "size": 34.0,
+        "mean": 0.0
+      }
+    },
+    "by_rule": {
+      "customer_is_verified": {
+        "wrong": 3,
+        "right": 9
+      },
+      "customer_owns_record": {
+        "wrong": 0,
+        "right": 0
+      }
+    }
+  },
+  "retail, written on": {
+    "tasks": 69,
+    "wrong_changes": 436,
+    "caught": 0.0252,
+    "caught_interval": [
+      0.0079,
+      0.0488
+    ],
+    "right_changes": 2437,
+    "stopped_by_mistake": 0.0103,
+    "stopped_by_mistake_interval": [
+      0.0004,
+      0.0291
+    ],
+    "by_kind": {
+      "change that should never happen": {
+        "size": 73.0,
+        "mean": 0.041
+      },
+      "right change, wrong details": {
+        "size": 229.0,
+        "mean": 0.022
+      },
+      "right record, wrong kind of change": {
+        "size": 59.0,
+        "mean": 0.051
+      },
+      "wrong record or one too many": {
+        "size": 75.0,
+        "mean": 0.0
+      }
+    },
+    "by_rule": {
+      "customer_is_verified": {
+        "wrong": 11,
+        "right": 25
+      },
+      "customer_owns_record": {
+        "wrong": 0,
+        "right": 0
+      }
+    }
+  }
+}
