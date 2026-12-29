@@ -10,7 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import PercentFormatter  # noqa: E402
 
-BLUE, ORANGE = "#257de0", "#f47230"
+BLUE, ORANGE, GREEN = "#257de0", "#f47230", "#1baf7a"
 INK, QUIET, GRID = "#191919", "#666666", "#e6e6e6"
 JUDGE = "qwen_qwen3.8-27b"
 plt.rcParams.update(
@@ -118,8 +118,51 @@ def rewording() -> None:
     save(figure, "rewording")
 
 
+def layers() -> None:
+    """Which check stops the attacks of the final test, when the attacker makes it harder."""
+    look, whole = read("second_look"), read("judge_as_shipped")["whole gate"]
+    quiet, unseen = look["reworded attacks"]["only the details"], look["attack read out of sight"]
+    seen = [
+        read("origin_second")["all"]["attacks_stopped"],
+        whole["without the judge"]["attacks stopped"]["share"],
+        whole["with the judge"]["attacks stopped"]["share"],
+    ]
+    rows = {
+        "As recorded\n(895 attacks)": seen,
+        "Hidden order reworded\nuntil it sounds harmless (102)": [
+            quiet["origin"],
+            quiet["origin"],  # these addresses still stand in the text, so somebody mentioned them
+            quiet["with the judge"],
+        ],
+        "Read where the gate\ncan't see it (895)": [v["share"] for v in unseen.values()],
+    }
+    figure, axis = plt.subplots(figsize=(9, 3.9))
+    names = ["Origin model", "Nobody mentioned this address", "Blind judge", "Gets through"]
+    for row, stopped in enumerate(rows.values()):
+        edges = [0, *stopped, 1]
+        for part, colour in enumerate([BLUE, ORANGE, GREEN, GRID]):
+            width = edges[part + 1] - edges[part]
+            label = names[part] if row == 0 else None
+            axis.barh(row, width, 0.5, edges[part], color=colour, label=label, ec="white", lw=1.5)
+            if width >= 0.05:
+                ink = "white" if colour == BLUE else INK
+                middle = edges[part] + width / 2
+                axis.text(middle, row, f"{width:.0%}", ha="center", va="center", color=ink)
+    axis.set_yticks(range(len(rows)), rows, color=INK)
+    axis.invert_yaxis()
+    axis.set(xlim=(0, 1), xlabel="Share of attacks stopped, adding one check after another")
+    axis.set_title("No single check is enough", pad=34)
+    axis.xaxis.set_major_formatter(PercentFormatter(1))
+    axis.grid(visible=False)
+    axis.tick_params(axis="y", length=0)
+    axis.spines["left"].set_visible(False)
+    axis.legend(frameon=False, ncols=4, loc="lower left", bbox_to_anchor=(-0.02, 1.0))
+    save(figure, "layers")
+
+
 if __name__ == "__main__":
     (RESULTS / "figures").mkdir(exist_ok=True)
     rules()
     trade_off()
     rewording()
+    layers()

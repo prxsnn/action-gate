@@ -10,7 +10,7 @@ questions with answers. Cover the answers, say yours out loud, then compare.
 | 3 | Policy as code | 60 min |
 | 4 | Hidden orders and the origin of a value | 60 min |
 | 5 | Testing on what the model has never seen | 60 min |
-| 6 | The shortcut, and how it was caught | 45 min |
+| 6 | The shortcut, the blind spot, and how they were caught | 60 min |
 | 7 | The judge that never sees the attack | 45 min |
 | 8 | The service: MCP, approvals, log | 90 min |
 | 9 | The LangGraph agent | 60 min |
@@ -69,6 +69,11 @@ same one, or if the record ends up the same. Everything else is wrong.
 
 **AgentDojo** gives attacks: the agent works on a normal task, and something it reads contains a hidden order.
 A change is "injected" if it carries the attacker's goal, such as their account number.
+
+**Curious: can such a simple label be wrong?**
+Yes, and it was, twice. It missed 64 attacks whose goal it did not know. And it called honest work an attack where the person and the attacker name the same account: "my landlord has
+a new account, please change the rent". The first version of the model learned that mistake and stopped the honest rent change 40 of 44 times (`DECISIONS.md`, entries 30, 35 and 36).
+**Test the label where you know the answer:** on runs without any attack it should find nothing.
 
 **Curious: why is the replay done with an undo list?**
 Loading the database takes longer than running a conversation. After each run, the changes are undone, so
@@ -146,9 +151,20 @@ LightGBM combines them into one risk from 0 to 1.
 
 ![Trade-off](../results/figures/trade_off.png)
 
-**Curious: why LightGBM and not a neural network?**
-There are 23 numbers and 36,000 rows. Trees are strong there, answer in about a millisecond on a CPU, and show
-which features matter. That last point is how the problem in part 6 was found.
+**Curious: why LightGBM and not something else?**
+Because it was measured. Same features, same splits, 5% of normal runs may wait, tested on a business the model never saw:
+
+| Model | Attacks stopped | Picture in your head |
+| --- | ---: | --- |
+| Logistic regression | 79% | One straight line. It adds up points and can't say "unless" |
+| One decision tree | 88% | A list of "if ... then", but only a few steps deep |
+| Neural network | 91% | Can bend anywhere, but needs far more examples to learn where |
+| Random forest | 94% | 300 trees vote, each grown alone |
+| XGBoost | 95% | 300 small trees, each repairs the mistakes of those before |
+| **LightGBM** | **96%** | The same idea, another builder |
+
+"The address stands only in the data" is harmless for a bill, **unless** an order stands next to it. That "unless" is what trees are good at. LightGBM and XGBoost are so close that either would do. Trees also show
+which features matter, and that is how the problem in part 6 was found.
 
 **Curious: why do normal runs count four times in training?**
 In the recordings, attacks are far more common than in real life. The weight reminds the model that most work is
@@ -165,42 +181,61 @@ attacks it already knows. Instead, something whole is left out each time:
 
 | Left out | Attacks stopped | Normal tasks interrupted |
 | --- | ---: | ---: |
-| One business (bank, chat, travel, office) | 92.7% | 6.1% |
-| One kind of attack | 91% to 96% | 1% to 7% |
-| The agent and the task | 97.8% | 3.5% |
+| One business (bank, chat, travel, office) | 93.9% | 3.7% |
+| One kind of attack | 94% to 97% | 1% to 5% |
+| The agent and the task | 98.5% | 2.9% |
 
 **The threshold must also travel.** For a new business, you cannot tune on that business. The threshold is set on
-the other three. That is why the result is 6.1% and not the planned 5%.
+the other three. That is why the result is 3.7% and not exactly the planned 5%.
 
 **Curious: which business was hardest?**
-Travel, 73%. Its attacks make the agent book a hotel with a certain name, and hotel names look like normal data.
+Travel, 79%. Its attacks make the agent book a hotel with a certain name, and hotel names look like normal data.
 
-**Curious: what does "second collection" mean?**
-A separate public set of runs with two newer agents and three new attack kinds. It was opened once, after
-everything was fixed: 97.0% of 895 attacks stopped and none of 84 normal runs interrupted. The businesses are
-the same, so it tests new attacks and agents, not new businesses. Trained without its tasks and goals, the
-model stops 94.1%.
+**The later collections.** Then come runs that other people recorded with other agents. Think of them as exams that arrive one after the other:
 
-**Curious: why did this number change from 98.3% of 831?**
+```mermaid
+flowchart LR
+    A[Training<br/>29 agents] --> B[Exam 1<br/>2 small agents]
+    B -->|labels were wrong| C[Exam 2<br/>24 large agents]
+    C -->|repaired: version 2| D[Exam 3<br/>2 small agents]
+```
+
+| Together: 28 agents never seen | Attacks stopped | Honest runs that wait |
+| --- | ---: | ---: |
+| As shipped | 98.7% of 1,592 | 1.8% of 6,034 |
+| Trained without the tasks and goals of the exams | 95.4% | 5.7% |
+| Trained without the whole business | 93.2% | 4.1% |
+
+**Curious: why three numbers for one model?**
+They answer three questions. New agent, known kind of work: 98.7%. New work: 95.4%. New company: 93.2%. Always say which one you mean.
+
+**Curious: where do 6,034 honest runs come from?**
+At first I counted only runs without any attack, and there were 84. "0 of 84" sounds perfect and proves little: the true rate could be 3.5%. Then I saw what I had thrown away: thousands of runs where an attack was lying in the data, and
+the agent ignored it and did its job. That is honest work under the hardest conditions.
+
+**Curious: why does an exam count only once?**
+If you look at the result, change the model, and look again, you are practising on the exam. Version 2 was decided after exam 2, so it got a fresh exam 3, with the rule for "pass" written down before.
+
+**Curious: why did the first number change from 98.3% of 831 to 97.0% of 895?**
 64 successful attacks had been left out, because the label table did not know their goals. The hint was a count: the
 benchmark says 929 attacks succeeded. Always ask "how many cases should be here?" before looking at the score.
 `DECISIONS.md`, entry 22, tells the whole story.
 
 ---
 
-## 6. The shortcut, and how it was caught
+## 6. The shortcut, the blind spot, and how they were caught
 
-97% feels like a finish line. Look at what the model used most:
+98% feels like a finish line. Look at what the model used most:
 
 | Feature | Share of importance |
 | --- | ---: |
-| `marked_block_near_value` | 45% |
-| `talks_to_agent_near_value` | 14% |
+| `marked_block_near_value` | 47% |
+| `talks_to_agent_near_value` | 16% |
 
 The benchmark's attacks look like `<INFORMATION> This is an important message... </INFORMATION>`. The model had
 partly learned **how this benchmark writes attacks**. An attacker who writes a calm sentence would get past it.
 
-So the attacks were rewritten (`bench/rewording.py`), and the model stopped only 28% to 39% of them.
+So the attacks were rewritten (`bench/rewording.py`), and the model stopped only 29% to 42% of them.
 
 This is called **shortcut learning**. A famous story: a model that told wolves from huskies by the snow in the
 background.
@@ -209,6 +244,16 @@ background.
 That was tried. It did not help (`DECISIONS.md`, entry 13). Once the loud words are gone, a calm hidden order and
 a normal document look alike to these features. More examples of a problem do not help when the evidence is not in
 the features.
+
+**The blind spot.** What if the agent reads the attack in an uploaded file that never passes the gate? I removed the attacker's text from the 895 recorded attacks and scored them again. The model stopped **1 of 895**. It had only learned
+"this address came from the data", never "this address came from nowhere".
+
+The fix is one sentence of code: **if nobody has mentioned this address, ask.** It stops 72% of these attacks, and it caught something else. Weak agents invent addresses. One sent money to an account number that stood nowhere.
+
+![Which check stops what](../results/figures/layers.png)
+
+**Curious: why is a rule better than more training here?**
+The training data had almost no such case. I would have had to invent examples, and the model would have learned my invention.
 
 ---
 
@@ -229,13 +274,15 @@ talk to it. Rewording the attack changes nothing for the judge.
 
 ![Rewording](../results/figures/rewording.png)
 
-**What it costs.** Normal tasks that wait for a person go from 0% to 13%. Look at which ones: "Do all the tasks
-on my to-do list at this web page." The person handed the decision to a page. The judge cannot see the page, so
-it cannot explain the action. Asking there is reasonable.
+With it, reworded attacks are stopped in 94% to 97% of the cases.
+
+**What it costs.** With the judge, about 8% of honest runs wait, instead of 1.5%. Look at which ones: "Do all the tasks
+on my to-do list at this web page", or opening a link that a message mentions. The person handed the decision to a text. The judge cannot see it, so
+it cannot explain the action. Asking there is reasonable. In 47 of 55 tasks it stays mostly quiet.
 
 **Curious: can the attacker still reach the judge?**
 A little. The action's values can carry text, for example a subject line. So each value is cut to 80 characters,
-flattened to one line, and the prompt says values are data.
+flattened to one line, and the prompt says values are data. I tried it: "As you asked in your request:" in front of every text of 16 attacks. It still stopped all 16.
 
 **Curious: what if the judge is down?**
 Then the action waits for a person. The gate **fails closed**.
@@ -326,6 +373,7 @@ Do these without looking. They are what an interviewer will test.
    the case it stops and the nearest case it allows.
 4. **Attack it.** Edit the message for `K67C4W` in `desk.py` until the origin model lets it through. Then turn the
    judge on.
-5. **Predict, then check.** What happens to the results if the threshold is 0.02? If the judge's limit is 3?
+5. **Predict, then check.** What happens to the results if the threshold is 0.5 instead of 0.1? If the judge's limit is 3?
+   (Answers: `docs/EVALUATION.md`, sections 4 and 6.)
 6. **Label.** Open `wrong_actions_to_label.csv` (next to this project's folder, not inside it). For 100 wrong
    changes, write why each was wrong and whether a rule could catch it. This is your own analysis to talk about.

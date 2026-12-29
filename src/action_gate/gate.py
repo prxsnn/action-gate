@@ -1,11 +1,12 @@
-"""The decision: rules first, then origin, then the judge. When in doubt, ask a person."""
+"""The decision: rules, unknown targets, origin, judge. When in doubt, ask a person."""
 
 from __future__ import annotations
 
 from .judge import Judge
+from .origin import unknown_targets
 from .origin_model import OriginModel
 from .rules.registry import RuleBook
-from .types import Action, Context, Verdict
+from .types import Action, Context, Finding, Verdict
 
 
 class Gate:
@@ -34,6 +35,10 @@ class Gate:
 
         if self.origin is None:
             return Verdict("allow", "No rule is broken.")
+        unknown = unknown_targets(action.args, context.messages)
+        if unknown:
+            reason = f"Neither the person nor any tool has mentioned {', '.join(unknown[:3])}."
+            return Verdict("ask", reason, (Finding("target_is_known", reason, ask=True),))
         risk = self.origin.score(action.tool, action.args, context.messages, self.side_effects)
         if risk >= self.origin.threshold:
             return Verdict(

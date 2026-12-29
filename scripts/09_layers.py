@@ -101,7 +101,8 @@ def main() -> None:
     pairs = pd.read_parquet(DATA / "judge_pairs.parquet")
 
     results = {"threshold": limit}
-    for path in sorted(DATA.glob("judge_[!s]*.jsonl")):
+    # judge_second_*, judge_honest_* and others hold later tests and are read elsewhere.
+    for path in sorted([*DATA.glob("judge_openai_*.jsonl"), *DATA.glob("judge_qwen_*.jsonl")]):
         fit_of = judge_scores(path, pairs)
         rows = {}
         for style in [*styles, "normal work"]:

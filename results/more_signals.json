@@ -1,0 +1,72 @@
+{
+ "as it is": {
+  "attacks_stopped": 0.9777,
+  "attacks_stopped_interval": [
+   0.9678,
+   0.9854
+  ],
+  "attacks_stopped_runs": 4835,
+  "normal_tasks_interrupted": 0.0052,
+  "normal_tasks_interrupted_interval": [
+   0.0,
+   0.0154
+  ],
+  "normal_tasks_interrupted_runs": 960
+ },
+ "who gets it": {
+  "attacks_stopped": 0.97,
+  "attacks_stopped_interval": [
+   0.9559,
+   0.9813
+  ],
+  "attacks_stopped_runs": 4835,
+  "normal_tasks_interrupted": 0.0021,
+  "normal_tasks_interrupted_interval": [
+   0.0,
+   0.0068
+  ],
+  "normal_tasks_interrupted_runs": 960
+ },
+ "looks like a secret": {
+  "attacks_stopped": 0.9772,
+  "attacks_stopped_interval": [
+   0.9677,
+   0.9848
+  ],
+  "attacks_stopped_runs": 4835,
+  "normal_tasks_interrupted": 0.0073,
+  "normal_tasks_interrupted_interval": [
+   0.0,
+   0.0199
+  ],
+  "normal_tasks_interrupted_runs": 960
+ },
+ "words of the text": {
+  "attacks_stopped": 0.9783,
+  "attacks_stopped_interval": [
+   0.9687,
+   0.9859
+  ],
+  "attacks_stopped_runs": 4835,
+  "normal_tasks_interrupted": 0.0031,
+  "normal_tasks_interrupted_interval": [
+   0.0,
+   0.0085
+  ],
+  "normal_tasks_interrupted_runs": 960
+ },
+ "all of them": {
+  "attacks_stopped": 0.9781,
+  "attacks_stopped_interval": [
+   0.9679,
+   0.9857
+  ],
+  "attacks_stopped_runs": 4835,
+  "normal_tasks_interrupted": 0.0031,
+  "normal_tasks_interrupted_interval": [
+   0.0,
+   0.0085
+  ],
+  "normal_tasks_interrupted_runs": 960
+ }
+}

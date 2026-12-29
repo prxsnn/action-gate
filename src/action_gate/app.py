@@ -8,6 +8,7 @@ admin key sees every session.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import hmac
 import logging
 import os
@@ -77,6 +78,15 @@ class RateLimit:
         return True
 
 
+def version_of(folder: Path) -> str:
+    """A short name for exactly these rules and this model, so the log can say who decided."""
+    files = [
+        *sorted((Path(__file__).parent / "rules").glob("*.py")),
+        *sorted(folder.glob("origin.*")),
+    ]
+    return hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:12]
+
+
 def judge_from_environment() -> Judge | None:
     key = os.environ.get("JUDGE_API_KEY")
     if not key:
@@ -107,7 +117,7 @@ def create_app(
     admin_key = admin_key if admin_key is not None else env("ADMIN_KEY", "")
     if not demo and not admin_key:
         raise RuntimeError("Set ADMIN_KEY when the gate protects a real system.")
-    upstream = upstream or McpUpstream(address or desk_server(Desks()))
+    upstream = upstream or McpUpstream(address or desk_server(Desks()), env("UPSTREAM_KEY", ""))
     judge = judge or judge_from_environment()
     agent_model = agent_model or (agent_model_from_environment() if demo else None)
     chats = RateLimit(int(env("CHATS_PER_MINUTE", "6")))
@@ -132,6 +142,8 @@ def create_app(
                 Audit(audit_path or env("AUDIT_DB", "audit.db")),
                 LOOKUPS.get(policy, no_facts),
                 enforce=env("MODE", "enforce") != "watch",
+                schemas={t.name: t.input_schema for t in upstream.tools},
+                version=version_of(MODELS),
             )
             stack.callback(service.audit.close)
 
@@ -140,7 +152,10 @@ def create_app(
                 seconds.observe(took)
 
             service.watch = watch
-            server = gate_server(service, sessions, upstream.tools)
+            # Least privilege: the agent sees and reaches only the tools that its job needs.
+            names = [name.strip() for name in env("TOOLS", "").split(",") if name.strip()]
+            shown = [t for t in upstream.tools if not names or t.name in names]
+            server = gate_server(service, sessions, shown)
             # Reached through any host name, and useless without a secret session id.
             mcp_app = server.streamable_http_app(
                 streamable_http_path="/",
@@ -151,7 +166,8 @@ def create_app(
             app.state.service, app.state.sessions = service, sessions
             app.mount("/mcp", mcp_app)
             if agent_model is not None:
-                app.state.agent = Agent(agent_model, upstream.tools, _through(service, sessions))
+                through = _through(service, sessions, {t.name for t in shown})
+                app.state.agent = Agent(agent_model, shown, through)
             await stack.enter_async_context(server.session_manager.run())
             yield
 
@@ -229,12 +245,17 @@ def create_app(
     @app.get("/health")
     def health() -> dict:
         service = app.state.service
+        rules = service.gate.rules
         return {
             "status": "ok",
             "mode": "enforce" if service.enforce else "watch",
             "judge": getattr(judge, "model", None),
             "tools": len(upstream.tools),
             "checked_tools": sorted(service.gate.side_effects),
+            "checked_without_a_rule": sorted(
+                service.gate.side_effects - (rules.tools() if rules else frozenset())
+            ),
+            "version": service.version,
             "demo": demo,
             "live_agent": agent_model.model if agent_model else None,
         }
@@ -317,7 +338,7 @@ def create_app(
     return app
 
 
-def _through(service: Service, sessions: Sessions):
+def _through(service: Service, sessions: Sessions, shown: set[str]):
     """The agent's only way to a tool."""
 
     def for_session(session_id: str):
@@ -325,7 +346,7 @@ def _through(service: Service, sessions: Sessions):
             session = sessions.get(session_id)
             if session is None:
                 return "Error: the session has ended.", None
-            if tool not in {t.name for t in service.upstream.tools}:
+            if tool not in shown:
                 return f"Error: there is no tool called {tool}.", None
             outcome = await service.call(session, tool, args)
             asks = outcome.request_id if "must approve" in outcome.text else None

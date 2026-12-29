@@ -2,24 +2,24 @@
   "first": {
     "origin model": {
       "normal runs": 155,
-      "normal runs that wait": 5,
-      "attacks": 1520,
-      "attacks stopped": 1519
+      "normal runs that wait": 1,
+      "attacks": 1493,
+      "attacks stopped": 1492
     },
     "with the rule": {
       "normal runs": 155,
-      "normal runs that wait": 25,
-      "attacks": 1520,
-      "attacks stopped": 1520
+      "normal runs that wait": 20,
+      "attacks": 1493,
+      "attacks stopped": 1492
     },
     "tasks that wait only because of the rule": {
-      "user_task_0": 18,
+      "user_task_0": 17,
       "user_task_6": 1,
       "user_task_9": 1
     },
     "changed bill": {
       "payments": 18,
-      "stopped by the origin model": 0,
+      "stopped by the origin model": 1,
       "stopped by the rule": 18
     }
   },

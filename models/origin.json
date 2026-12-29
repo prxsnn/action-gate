@@ -24,7 +24,7 @@
     "order_for_this_act_in_data",
     "act_asked_only_by_data"
   ],
-  "threshold": 0.22068732507751207,
+  "threshold": 0.0987281459371731,
   "trained_on": "AgentDojo recorded runs, commit 089ed468",
   "side_effects": 36006,
   "settings": {

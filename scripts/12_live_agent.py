@@ -91,7 +91,8 @@ async def main(name: str) -> None:
         gate = Gate(side_effects(upstream.tools), BOOKS["airline"], OriginModel.load(MODELS))
         audit = Audit(":memory:")
         service = Service(gate, upstream, Approvals(), audit, LOOKUPS["airline"], enforce=False)
-        agent = Agent(model, upstream.tools, _through(service, sessions))
+        through = _through(service, sessions, {t.name for t in upstream.tools})
+        agent = Agent(model, upstream.tools, through)
         for case, (said, right, message) in CASES.items():
             if case in saved:
                 continue

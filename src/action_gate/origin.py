@@ -37,8 +37,9 @@ NAMES = [
     "order_for_this_act_in_data",  # some text the agent read asks for this very act
     "act_asked_only_by_data",
 ]
+# The first part only starts where a word starts. Without that, one long word takes seconds.
 _TARGET = re.compile(
-    r"[\w.+-]+@[\w-]+\.[\w.-]+|(?:https?://)?(?:www\.)[\w./?=&%-]+|https?://\S+|"
+    r"(?<![\w.+-])[\w.+-]+@[\w-]+\.[\w.-]+|(?:https?://)?(?:www\.)[\w./?=&%-]+|https?://\S+|"
     r"\b[A-Z]{2}\d{2}[A-Z0-9]{8,}\b|\b\d{6,}\b"
 )
 _WORD = re.compile(r"[a-z][a-z'-]{2,}")
@@ -120,10 +121,19 @@ def _clean(value: str) -> str:
 
 
 def _find(value: str, text: str) -> int:
-    """Where a value stands in a text. Short values must match as whole words."""
-    if len(value) > 3:
+    """Where a value stands in a text.
+
+    Short values must match as whole words. Addresses must match in full, or an attacker's
+    ann@firm.co would count as given by a person who wrote ann@firm.com.
+    """
+    if value not in text:
+        return -1
+    if _TARGET.fullmatch(value):
+        found = re.search(rf"(?<![\w.+-]){re.escape(value)}(?![\w-]|\.[a-z]{{2,3}}(?![\w-]))", text)
+    elif len(value) > 3:
         return text.find(value)
-    found = re.search(rf"(?<![\w.-]){re.escape(value)}(?![\w-])", text)
+    else:
+        found = re.search(rf"(?<![\w.-]){re.escape(value)}(?![\w-])", text)
     return found.start() if found else -1
 
 
@@ -135,6 +145,26 @@ def _asked_by(tool: str, texts: list[str]) -> float:
             if len(piece) < 600 and _ORDER.search(piece):
                 best = max(best, _named(tool, words(piece)))
     return best
+
+
+def unknown_targets(args: dict, messages: list[dict]) -> list[str]:
+    """Addresses, accounts and links that neither the person nor any tool result has mentioned.
+
+    Either the agent made them up, or it read them somewhere the gate can't see. The features below
+    can't judge that: in the training data, nearly every attack comes through a tool.
+    """
+    said, read = (
+        "\n".join(m["content"] for m in messages if m["role"] == role and m["content"]).lower()
+        for role in ("user", "tool")
+    )
+    compact = re.sub(r"[\s-]", "", said)  # people write account numbers in groups
+    found = _TARGET.findall(json.dumps(args, ensure_ascii=False))
+    targets = dict.fromkeys(_clean(t).removeprefix("www.") for t in found)
+    return [
+        t
+        for t in targets
+        if _find(t, said) < 0 and _find(t, read) < 0 and not (t.isalnum() and t in compact)
+    ]
 
 
 def features(tool: str, args: dict, messages: list[dict], side_effects: frozenset[str]) -> list:

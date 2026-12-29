@@ -39,6 +39,7 @@ class Approvals:
 
     def ask(self, session: str, action: Action, reason: str) -> Request:
         """A new request, or the open one for the same action."""
+        self._forget_expired()
         key = fingerprint(session, action)
         open_one = self._fresh(self.by_action.get(key))
         if open_one is not None and open_one.state in ("waiting", "refused"):
@@ -46,6 +47,14 @@ class Approvals:
         request = Request(f"ask-{uuid.uuid4().hex[:12]}", session, action, reason, self.clock())
         self.by_id[request.id] = self.by_action[key] = request
         return request
+
+    def _forget_expired(self) -> None:
+        """Requests are stored in the order they came, so the old ones are in front."""
+        while self.by_id and self._fresh(old := next(iter(self.by_id.values()))) is None:
+            del self.by_id[old.id]
+            key = fingerprint(old.session, old.action)
+            if self.by_action.get(key) is old:
+                del self.by_action[key]
 
     def decide(self, request_id: str, approve: bool) -> Request | None:
         request = self._fresh(self.by_id.get(request_id))

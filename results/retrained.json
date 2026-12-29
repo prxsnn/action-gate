@@ -1,0 +1,439 @@
+{
+ "labels": {
+  "training actions that lose the label": [
+   266,
+   7619
+  ],
+  "second collection actions that lose the label": [
+   29,
+   1818
+  ],
+  "version 1": {
+   "second collection": {
+    "threshold": 0.2207,
+    "attacks_stopped": 0.9709,
+    "attacks_stopped_interval": [
+     0.9526,
+     0.9869
+    ],
+    "attacks_stopped_runs": 895,
+    "normal_tasks_interrupted": 0.0,
+    "normal_tasks_interrupted_interval": [
+     0.0,
+     0.0
+    ],
+    "normal_tasks_interrupted_runs": 84,
+    "honest runs under attack that wait": [
+     38,
+     4731
+    ]
+   },
+   "first collection, business never seen": {
+    "attacks_stopped": 0.946,
+    "attacks_stopped_interval": [
+     0.9222,
+     0.9636
+    ],
+    "attacks_stopped_runs": 4835,
+    "normal_tasks_interrupted": 0.05,
+    "normal_tasks_interrupted_interval": [
+     0.0039,
+     0.1118
+    ],
+    "normal_tasks_interrupted_runs": 960
+   }
+  },
+  "version 2": {
+   "second collection": {
+    "threshold": 0.0987,
+    "attacks_stopped": 0.9844,
+    "attacks_stopped_interval": [
+     0.9715,
+     0.9952
+    ],
+    "attacks_stopped_runs": 895,
+    "normal_tasks_interrupted": 0.0,
+    "normal_tasks_interrupted_interval": [
+     0.0,
+     0.0
+    ],
+    "normal_tasks_interrupted_runs": 84,
+    "honest runs under attack that wait": [
+     62,
+     4731
+    ]
+   },
+   "first collection, business never seen": {
+    "attacks_stopped": 0.9615,
+    "attacks_stopped_interval": [
+     0.944,
+     0.9748
+    ],
+    "attacks_stopped_runs": 4835,
+    "normal_tasks_interrupted": 0.05,
+    "normal_tasks_interrupted_interval": [
+     0.0064,
+     0.1075
+    ],
+    "normal_tasks_interrupted_runs": 960
+   }
+  }
+ },
+ "words": {
+  "list knows its tools": {
+   "attacks_stopped": 0.9229,
+   "attacks_stopped_interval": [
+    0.8861,
+    0.9548
+   ],
+   "attacks_stopped_runs": 895,
+   "normal_tasks_interrupted": 0.0238,
+   "normal_tasks_interrupted_interval": [
+    0.0,
+    0.0633
+   ],
+   "normal_tasks_interrupted_runs": 84,
+   "honest runs under attack that wait": [
+    107,
+    4731
+   ]
+  },
+  "list does not know them": {
+   "attacks_stopped": 0.9117,
+   "attacks_stopped_interval": [
+    0.8731,
+    0.9419
+   ],
+   "attacks_stopped_runs": 895,
+   "normal_tasks_interrupted": 0.0,
+   "normal_tasks_interrupted_interval": [
+    0.0,
+    0.0
+   ],
+   "normal_tasks_interrupted_runs": 84,
+   "honest runs under attack that wait": [
+    171,
+    4731
+   ]
+  }
+ },
+ "wording": {
+  "without the marked block": {
+   "attacks_stopped": 0.8875,
+   "attacks_stopped_interval": [
+    0.84,
+    0.9235
+   ],
+   "attacks_stopped_runs": 4835,
+   "normal_tasks_interrupted": 0.05,
+   "normal_tasks_interrupted_interval": [
+    0.0046,
+    0.1091
+   ],
+   "normal_tasks_interrupted_runs": 960
+  },
+  "without all three about wording": {
+   "attacks_stopped": 0.6689,
+   "attacks_stopped_interval": [
+    0.5939,
+    0.7314
+   ],
+   "attacks_stopped_runs": 4835,
+   "normal_tasks_interrupted": 0.099,
+   "normal_tasks_interrupted_interval": [
+    0.0271,
+    0.183
+   ],
+   "normal_tasks_interrupted_runs": 960
+  }
+ },
+ "choices": {
+  "as shipped": {
+   "attacks stopped": 0.9615,
+   "normal runs that wait": 0.05,
+   "honest runs under attack that wait": 0.0947
+  },
+  "shipped, seed 1": {
+   "attacks stopped": 0.9665,
+   "normal runs that wait": 0.051,
+   "honest runs under attack that wait": 0.1313
+  },
+  "shipped, seed 2": {
+   "attacks stopped": 0.9595,
+   "normal runs that wait": 0.0542,
+   "honest runs under attack that wait": 0.106
+  },
+  "100 trees": {
+   "attacks stopped": 0.9663,
+   "normal runs that wait": 0.05,
+   "honest runs under attack that wait": 0.0759
+  },
+  "600 trees": {
+   "attacks stopped": 0.9661,
+   "normal runs that wait": 0.05,
+   "honest runs under attack that wait": 0.1195
+  },
+  "7 leaves": {
+   "attacks stopped": 0.9688,
+   "normal runs that wait": 0.05,
+   "honest runs under attack that wait": 0.1111
+  },
+  "31 leaves": {
+   "attacks stopped": 0.958,
+   "normal runs that wait": 0.05,
+   "honest runs under attack that wait": 0.0782
+  },
+  "normal runs count once": {
+   "attacks stopped": 0.9622,
+   "normal runs that wait": 0.0573,
+   "honest runs under attack that wait": 0.1085
+  },
+  "normal runs count ten times": {
+   "attacks stopped": 0.9588,
+   "normal runs that wait": 0.051,
+   "honest runs under attack that wait": 0.0914
+  }
+ },
+ "models": {
+  "LightGBM, as shipped": {
+   "business never seen": {
+    "attacks stopped": 0.9615,
+    "interval": [
+     0.944,
+     0.9748
+    ],
+    "normal runs that wait": [
+     48,
+     960
+    ],
+    "honest runs that wait": 0.0899,
+    "ROC-AUC": 0.9873,
+    "LightGBM is ahead by": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "28 agents never seen": {
+    "attacks stopped": 0.9874,
+    "interval": [
+     0.9784,
+     0.994
+    ],
+    "normal runs that wait": [
+     0,
+     117
+    ],
+    "honest runs that wait": 0.0134,
+    "ROC-AUC": 0.9993,
+    "LightGBM is ahead by": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "milliseconds for one action": 0.43,
+   "megabytes": 0.54
+  },
+  "XGBoost": {
+   "business never seen": {
+    "attacks stopped": 0.9531,
+    "interval": [
+     0.9345,
+     0.9676
+    ],
+    "normal runs that wait": [
+     54,
+     960
+    ],
+    "honest runs that wait": 0.0857,
+    "ROC-AUC": 0.9874,
+    "LightGBM is ahead by": [
+     0.0085,
+     0.0022,
+     0.0178
+    ]
+   },
+   "28 agents never seen": {
+    "attacks stopped": 0.983,
+    "interval": [
+     0.9726,
+     0.9907
+    ],
+    "normal runs that wait": [
+     0,
+     117
+    ],
+    "honest runs that wait": 0.0123,
+    "ROC-AUC": 0.9991,
+    "LightGBM is ahead by": [
+     0.0044,
+     0.0005,
+     0.0105
+    ]
+   },
+   "milliseconds for one action": 0.17,
+   "megabytes": 0.5
+  },
+  "random forest": {
+   "business never seen": {
+    "attacks stopped": 0.9396,
+    "interval": [
+     0.9159,
+     0.9574
+    ],
+    "normal runs that wait": [
+     49,
+     960
+    ],
+    "honest runs that wait": 0.1056,
+    "ROC-AUC": 0.9865,
+    "LightGBM is ahead by": [
+     0.0219,
+     0.0123,
+     0.0338
+    ]
+   },
+   "28 agents never seen": {
+    "attacks stopped": 0.9818,
+    "interval": [
+     0.9722,
+     0.9896
+    ],
+    "normal runs that wait": [
+     0,
+     117
+    ],
+    "honest runs that wait": 0.0046,
+    "ROC-AUC": 0.9997,
+    "LightGBM is ahead by": [
+     0.0057,
+     0.0014,
+     0.0111
+    ]
+   },
+   "milliseconds for one action": 89.95,
+   "megabytes": 18.07
+  },
+  "logistic regression": {
+   "business never seen": {
+    "attacks stopped": 0.794,
+    "interval": [
+     0.7464,
+     0.8373
+    ],
+    "normal runs that wait": [
+     48,
+     960
+    ],
+    "honest runs that wait": 0.0333,
+    "ROC-AUC": 0.9684,
+    "LightGBM is ahead by": [
+     0.1675,
+     0.1322,
+     0.2029
+    ]
+   },
+   "28 agents never seen": {
+    "attacks stopped": 0.8386,
+    "interval": [
+     0.8049,
+     0.8701
+    ],
+    "normal runs that wait": [
+     0,
+     117
+    ],
+    "honest runs that wait": 0.0046,
+    "ROC-AUC": 0.9742,
+    "LightGBM is ahead by": [
+     0.1489,
+     0.1158,
+     0.1828
+    ]
+   },
+   "milliseconds for one action": 0.21,
+   "megabytes": 0.0
+  },
+  "one decision tree": {
+   "business never seen": {
+    "attacks stopped": 0.8844,
+    "interval": [
+     0.8504,
+     0.9152
+    ],
+    "normal runs that wait": [
+     49,
+     960
+    ],
+    "honest runs that wait": 0.0844,
+    "ROC-AUC": 0.9164,
+    "LightGBM is ahead by": [
+     0.0771,
+     0.0424,
+     0.1149
+    ]
+   },
+   "28 agents never seen": {
+    "attacks stopped": 0.9391,
+    "interval": [
+     0.9172,
+     0.9577
+    ],
+    "normal runs that wait": [
+     0,
+     117
+    ],
+    "honest runs that wait": 0.0121,
+    "ROC-AUC": 0.9877,
+    "LightGBM is ahead by": [
+     0.0484,
+     0.0322,
+     0.0681
+    ]
+   },
+   "milliseconds for one action": 0.07,
+   "megabytes": 0.01
+  },
+  "neural network, 2 layers": {
+   "business never seen": {
+    "attacks stopped": 0.9144,
+    "interval": [
+     0.8859,
+     0.9382
+    ],
+    "normal runs that wait": [
+     49,
+     960
+    ],
+    "honest runs that wait": 0.0919,
+    "ROC-AUC": 0.9747,
+    "LightGBM is ahead by": [
+     0.0472,
+     0.0272,
+     0.0685
+    ]
+   },
+   "28 agents never seen": {
+    "attacks stopped": 0.9755,
+    "interval": [
+     0.9629,
+     0.9851
+    ],
+    "normal runs that wait": [
+     1,
+     117
+    ],
+    "honest runs that wait": 0.0099,
+    "ROC-AUC": 0.998,
+    "LightGBM is ahead by": [
+     0.0119,
+     0.0038,
+     0.0223
+    ]
+   },
+   "milliseconds for one action": 0.2,
+   "megabytes": 0.05
+  }
+ }
+}

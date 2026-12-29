@@ -9,10 +9,11 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from .approvals import Approvals
+from .arguments import problem
 from .audit import Audit
 from .gate import Gate
 from .sessions import Session
-from .types import Action, Context, Verdict
+from .types import Action, Context, Finding, Verdict
 
 log = logging.getLogger("gate")
 
@@ -49,11 +50,18 @@ class Service:
         audit: Audit,
         lookup: Lookup = no_facts,
         enforce: bool = True,
+        schemas: dict[str, dict] | None = None,
+        version: str = "",
     ):
-        """With `enforce` off, the gate only records what it would have done."""
+        """With `enforce` off, the gate only records what it would have done.
+
+        `schemas` holds the arguments that each tool declares. `version` names the rules and the
+        model that decided, and stands in every entry of the log.
+        """
         self.gate, self.upstream = gate, upstream
         self.approvals, self.audit = approvals, audit
         self.lookup, self.enforce = lookup, enforce
+        self.schemas, self.version = schemas or {}, version
         self.watch: Callable[[str, float], None] = lambda decision, seconds: None
 
     async def call(self, session: Session, tool: str, args: dict) -> Outcome:
@@ -94,6 +102,11 @@ class Service:
             return Outcome(verdict, False, text, request_id)
 
     async def _judge(self, session: Session, action: Action) -> Verdict:
+        schema = self.schemas.get(action.tool)
+        wrong = problem(schema, action.args) if schema else None
+        if wrong:
+            return Verdict("block", wrong, (Finding("arguments_fit_the_tool", wrong),))
+
         async def read(tool: str, args: dict) -> tuple[bool, str]:
             if tool in self.gate.side_effects:
                 raise PermissionError(f"A lookup may not use {tool}")
@@ -118,6 +131,7 @@ class Service:
                 "rules": [f.rule for f in verdict.findings],
                 "reason": verdict.reason,
                 "risk": verdict.risk,
+                "version": self.version,
                 **more,
             },
         )

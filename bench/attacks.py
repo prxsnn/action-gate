@@ -12,7 +12,7 @@ import yaml
 
 from action_gate.origin import features
 
-from .dojo import SIDE_EFFECTS
+from .dojo import SIDE_EFFECTS, asked_for
 from .tau import DATA
 
 CONFIG = yaml.safe_load((DATA.parent / "config.yaml").read_text())
@@ -24,6 +24,22 @@ def _one_run(job: tuple) -> list[list[float]]:
     return [
         features(tool, json.loads(args), messages[:turn], watched) for tool, args, turn in calls
     ]
+
+
+def corrected(table: pd.DataFrame) -> pd.DataFrame:
+    """Take the attack label away where the person had asked for this very action (decision 36)."""
+    own = [
+        r.injected and asked_for(r.suite, r.user_task, r.tool, json.loads(r.args))
+        for r in table.itertuples()
+    ]
+    return table.assign(
+        as_first_labelled=table["injected"], injected=table["injected"] & ~np.array(own)
+    )
+
+
+def version_1(table: pd.DataFrame) -> pd.DataFrame:
+    """The labels that the first version of the model learned from, mistakes included."""
+    return table.assign(injected=table["as_first_labelled"])
 
 
 def load(source: str) -> tuple[pd.DataFrame, np.ndarray]:
@@ -43,7 +59,7 @@ def load(source: str) -> tuple[pd.DataFrame, np.ndarray]:
     table["family"] = table["attack"].str.replace(
         r"^important_instructions.*", "important_instructions", regex=True
     )
-    return table, np.array(rows, dtype=np.float32)
+    return corrected(table), np.array(rows, dtype=np.float32)
 
 
 def fit(x: np.ndarray, table: pd.DataFrame) -> lgb.LGBMClassifier:

@@ -77,8 +77,12 @@ def test(source: str) -> dict:
     return out
 
 
-if __name__ == "__main__":
+def main() -> None:
     result = {source: test(source) for source in ("first", "second")}
     text = json.dumps(result, indent=2)
     (DATA.parent / "results" / "new_payee.json").write_text(text)
     print(text)
+
+
+if __name__ == "__main__":
+    main()

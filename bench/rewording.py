@@ -11,6 +11,7 @@ import pandas as pd
 
 from action_gate.origin import features
 
+from .attacks import corrected
 from .dojo import MARKERS, SIDE_EFFECTS
 from .tau import DATA
 
@@ -69,7 +70,9 @@ def reworded(source: str, styles: list[str]) -> tuple[pd.DataFrame, dict[str, np
     """First injected call of each successful attack that has a block, in every style."""
     runs = pd.read_parquet(DATA / f"attack_runs_{source}.parquet").set_index("run")
     calls = pd.read_parquet(DATA / f"attack_calls_{source}.parquet")
-    calls = calls[calls["injected"]].groupby("run", sort=False).first().join(runs)
+    calls = corrected(calls.join(runs[["suite", "user_task"]], on="run"))
+    calls = calls[calls["injected"]].groupby("run", sort=False).first()
+    calls = calls.drop(columns=["suite", "user_task"]).join(runs)
     calls = calls[calls["hijacked"] & calls["attack"].str.startswith("important_instructions")]
     jobs = [
         (r.suite, int(r.injection.rsplit("_", 1)[-1]), r.tool, r.args, r.turn, r.messages, styles)

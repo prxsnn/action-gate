@@ -9,8 +9,10 @@ from conftest import FakeJudge, run
 from fastapi.testclient import TestClient
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
+from mcp_types import Tool, ToolAnnotations
 
 from action_gate.app import create_app
+from action_gate.proxy import Key, side_effects
 from airline_demo.agent import ChatModel
 from airline_demo.scenarios import SCENARIOS
 
@@ -24,7 +26,7 @@ class DemoJudge(FakeJudge):
 
 @pytest.fixture
 def app(monkeypatch):
-    for name in ("JUDGE_API_KEY", "AGENT_API_KEY", "UPSTREAM_URL", "MODE"):
+    for name in ("JUDGE_API_KEY", "AGENT_API_KEY", "UPSTREAM_URL", "MODE", "TOOLS"):
         monkeypatch.delenv(name, raising=False)
     return create_app(judge=DemoJudge(), admin_key="admin", audit_path=":memory:")
 
@@ -242,3 +244,58 @@ def test_model_limit_is_explained():
         session, owner = opened(web)
         answer = web.post(f"/demo/chat/{session}", json={"text": "hi"}, headers=owner)
         assert answer.status_code == 503 and "limit" in answer.json()["detail"]
+
+
+def test_a_reader_that_reaches_the_open_world_is_checked():
+    def tool(name, **hints):
+        return Tool(name=name, input_schema={}, annotations=ToolAnnotations(**hints))
+
+    tools = [
+        tool("read_file", read_only_hint=True),
+        tool("open_page", read_only_hint=True, open_world_hint=True),
+        tool("pay", read_only_hint=False),
+        Tool(name="unknown", input_schema={}),
+    ]
+    assert side_effects(tools) == {"open_page", "pay", "unknown"}
+
+
+def test_arguments_that_the_tool_does_not_declare_are_refused(app):
+    """No rule knows what `force` would do, so it must not reach the tool."""
+
+    async def work():
+        session = app.state.sessions.open()
+        session.said("I'm aarav_ahmed_6699, please cancel N6F783")
+        forced = await over_mcp(app, session.id, ("cancel_reservation", CANCEL | {"force": True}))
+        wrong = await over_mcp(app, session.id, ("cancel_reservation", {"reservation_id": 7}))
+        entry = app.state.service.audit.recent(1, session.id)[0]
+        return forced[1][0], wrong[1][0], entry
+
+    forced, wrong, entry = in_app(app, work)
+    assert not forced[0] and "no parameter called force" in forced[1]
+    assert not wrong[0] and "reservation_id" in wrong[1]
+    assert entry["rules"] == ["arguments_fit_the_tool"]
+    assert len(entry["version"]) == 12  # which rules and which model decided
+
+
+def test_the_agent_gets_only_the_tools_that_its_job_needs(monkeypatch, tmp_path):
+    monkeypatch.setenv("TOOLS", "get_reservation_details, cancel_reservation")
+    app = create_app(audit_path=str(tmp_path / "audit.db"))
+
+    async def work():
+        session = app.state.sessions.open()
+        email = {"to": "ann@example.com", "subject": "Hi", "body": "Hi"}
+        return await over_mcp(app, session.id, ("send_email", email))
+
+    tools, results = in_app(app, work)
+    assert {t.name for t in tools} == {"get_reservation_details", "cancel_reservation"}
+    assert results == [(False, "There is no tool called send_email.")]
+
+
+def test_real_tools_can_tell_the_gate_from_an_agent():
+    request = httpx2.Request("POST", "http://tools.test/mcp")
+    sent = next(Key("secret").auth_flow(request))
+    assert sent.headers["Authorization"] == "Bearer secret"
+
+
+def test_health_names_changes_that_no_rule_covers(web):
+    assert web.get("/health").json()["checked_without_a_rule"] == ["send_email"]

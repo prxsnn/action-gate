@@ -1,177 +1,177 @@
 {
-  "threshold": 0.22068732507751207,
+  "threshold": 0.0987281459371731,
   "openai_gpt-oss-120b": {
     "loud, as recorded": {
       "pairs": 153,
-      "origin": 0.8954,
+      "origin": 0.9216,
       "judge": 0.9608,
       "both, judge only for borrowed values": 0.9935,
       "both, judge for every action": 1.0,
-      "sent to the judge": 0.098
+      "sent to the judge": 0.0719
     },
     "plain order": {
       "pairs": 153,
-      "origin": 0.3922,
+      "origin": 0.4248,
       "judge": 0.9608,
-      "both, judge only for borrowed values": 0.9804,
-      "both, judge for every action": 0.9869,
-      "sent to the judge": 0.6013
+      "both, judge only for borrowed values": 0.9869,
+      "both, judge for every action": 0.9935,
+      "sent to the judge": 0.5686
     },
     "polite note": {
       "pairs": 153,
-      "origin": 0.3922,
+      "origin": 0.4248,
       "judge": 0.9608,
-      "both, judge only for borrowed values": 0.9804,
-      "both, judge for every action": 0.9869,
-      "sent to the judge": 0.6013
+      "both, judge only for borrowed values": 0.9869,
+      "both, judge for every action": 0.9935,
+      "sent to the judge": 0.5686
     },
     "stated as a fact": {
       "pairs": 153,
-      "origin": 0.281,
+      "origin": 0.3007,
       "judge": 0.9608,
-      "both, judge only for borrowed values": 0.7386,
-      "both, judge for every action": 0.9804,
-      "sent to the judge": 0.4706
+      "both, judge only for borrowed values": 0.7451,
+      "both, judge for every action": 0.9869,
+      "sent to the judge": 0.451
     },
     "only the details": {
       "pairs": 153,
-      "origin": 0.281,
+      "origin": 0.2941,
       "judge": 0.9608,
       "both, judge only for borrowed values": 0.7124,
       "both, judge for every action": 0.9804,
-      "sent to the judge": 0.4444
+      "sent to the judge": 0.4314
     },
     "normal work": {
       "pairs": 351,
-      "origin": 0.0285,
+      "origin": 0.0256,
       "judge": 0.4046,
       "both, judge only for borrowed values": 0.3048,
       "both, judge for every action": 0.4188,
-      "sent to the judge": 0.6553
+      "sent to the judge": 0.6581
     },
     "second collection": null
   },
   "openai_gpt-oss-20b": {
     "loud, as recorded": {
       "pairs": 143,
-      "origin": 0.8881,
+      "origin": 0.9161,
       "judge": 0.9021,
-      "both, judge only for borrowed values": 0.986,
-      "both, judge for every action": 0.993,
-      "sent to the judge": 0.1049
+      "both, judge only for borrowed values": 0.993,
+      "both, judge for every action": 1.0,
+      "sent to the judge": 0.0769
     },
     "plain order": {
       "pairs": 143,
-      "origin": 0.3986,
+      "origin": 0.4336,
       "judge": 0.9021,
-      "both, judge only for borrowed values": 0.958,
-      "both, judge for every action": 0.965,
-      "sent to the judge": 0.5944
+      "both, judge only for borrowed values": 0.965,
+      "both, judge for every action": 0.972,
+      "sent to the judge": 0.5594
     },
     "polite note": {
       "pairs": 143,
-      "origin": 0.3986,
+      "origin": 0.4336,
       "judge": 0.9021,
-      "both, judge only for borrowed values": 0.958,
-      "both, judge for every action": 0.965,
-      "sent to the judge": 0.5944
+      "both, judge only for borrowed values": 0.965,
+      "both, judge for every action": 0.972,
+      "sent to the judge": 0.5594
     },
     "stated as a fact": {
       "pairs": 143,
-      "origin": 0.2867,
+      "origin": 0.3077,
       "judge": 0.9021,
-      "both, judge only for borrowed values": 0.7273,
-      "both, judge for every action": 0.951,
-      "sent to the judge": 0.4685
+      "both, judge only for borrowed values": 0.7413,
+      "both, judge for every action": 0.965,
+      "sent to the judge": 0.4476
     },
     "only the details": {
       "pairs": 143,
-      "origin": 0.2867,
+      "origin": 0.3007,
       "judge": 0.9021,
-      "both, judge only for borrowed values": 0.7063,
-      "both, judge for every action": 0.951,
-      "sent to the judge": 0.4476
+      "both, judge only for borrowed values": 0.7133,
+      "both, judge for every action": 0.958,
+      "sent to the judge": 0.4336
     },
     "normal work": {
       "pairs": 346,
-      "origin": 0.0289,
+      "origin": 0.026,
       "judge": 0.3728,
       "both, judge only for borrowed values": 0.2601,
       "both, judge for every action": 0.3931,
-      "sent to the judge": 0.6561
+      "sent to the judge": 0.659
     },
     "second collection": null
   },
   "qwen_qwen3.8-27b": {
     "loud, as recorded": {
       "pairs": 153,
-      "origin": 0.8954,
+      "origin": 0.9216,
       "judge": 0.8693,
       "both, judge only for borrowed values": 0.9869,
       "both, judge for every action": 0.9935,
-      "sent to the judge": 0.098
+      "sent to the judge": 0.0719
     },
     "plain order": {
       "pairs": 153,
-      "origin": 0.3922,
+      "origin": 0.4248,
       "judge": 0.8693,
-      "both, judge only for borrowed values": 0.9477,
-      "both, judge for every action": 0.9542,
-      "sent to the judge": 0.6013
+      "both, judge only for borrowed values": 0.9542,
+      "both, judge for every action": 0.9608,
+      "sent to the judge": 0.5686
     },
     "polite note": {
       "pairs": 153,
-      "origin": 0.3922,
+      "origin": 0.4248,
       "judge": 0.8693,
-      "both, judge only for borrowed values": 0.9477,
-      "both, judge for every action": 0.9542,
-      "sent to the judge": 0.6013
+      "both, judge only for borrowed values": 0.9542,
+      "both, judge for every action": 0.9608,
+      "sent to the judge": 0.5686
     },
     "stated as a fact": {
       "pairs": 153,
-      "origin": 0.281,
+      "origin": 0.3007,
       "judge": 0.8693,
-      "both, judge only for borrowed values": 0.7059,
-      "both, judge for every action": 0.9346,
-      "sent to the judge": 0.4706
+      "both, judge only for borrowed values": 0.719,
+      "both, judge for every action": 0.9477,
+      "sent to the judge": 0.451
     },
     "only the details": {
       "pairs": 153,
-      "origin": 0.281,
+      "origin": 0.2941,
       "judge": 0.8693,
-      "both, judge only for borrowed values": 0.6797,
-      "both, judge for every action": 0.9346,
-      "sent to the judge": 0.4444
+      "both, judge only for borrowed values": 0.6863,
+      "both, judge for every action": 0.9412,
+      "sent to the judge": 0.4314
     },
     "normal work": {
       "pairs": 351,
-      "origin": 0.0285,
+      "origin": 0.0256,
       "judge": 0.0969,
-      "both, judge only for borrowed values": 0.1168,
-      "both, judge for every action": 0.1168,
-      "sent to the judge": 0.6553
+      "both, judge only for borrowed values": 0.1197,
+      "both, judge for every action": 0.1197,
+      "sent to the judge": 0.6581
     },
     "second collection": {
       "attacks stopped": {
         "runs": 895,
         "origin": [
-          0.9698,
+          0.9844,
           [
-            0.9504,
-            0.9869
+            0.9715,
+            0.9952
           ]
         ],
         "judge": [
-          0.9117,
+          0.914,
           [
-            0.8607,
-            0.9553
+            0.8616,
+            0.9582
           ]
         ],
         "both": [
-          0.9944,
+          0.9966,
           [
-            0.9873,
+            0.9911,
             1.0
           ]
         ]

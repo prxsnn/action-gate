@@ -1,4 +1,8 @@
-"""Collect every side effect from the recorded AgentDojo runs."""
+"""Collect every side effect from the recorded AgentDojo runs.
+
+python scripts/02_extract_attacks.py            all four collections
+python scripts/02_extract_attacks.py third      only this one
+"""
 
 import json
 import sys
@@ -6,19 +10,32 @@ from concurrent.futures import ProcessPoolExecutor
 
 import pandas as pd
 
-from bench.dojo import read_run
+from bench.dojo import read_run, read_steps, read_traces
 from bench.tau import DATA
 
 ROOT = DATA.parent
 # "first" was used to design and train the model. "second" came later, from other people, with other
-# agents and three new kinds of attack, and was opened only for the final test.
-SOURCES = {"first": "agentdojo_runs", "second": "agentdojo_new"}
+# agents and three new kinds of attack, and was the final test of version 1 of the model. "third"
+# holds 24 current large models, and "fourth" two Qwen 2.5 agents and one more kind of attack. The
+# rules for both were written down before they were scored (decisions 35 and 36).
+SOURCES = {
+    "first": "agentdojo_runs",
+    "second": "agentdojo_new",
+    "third": "verdict_audit",
+    "fourth": "agentdojo_steps",
+}
 
 
 def collect(source: str) -> dict:
-    paths = sorted((DATA / SOURCES[source]).glob("*/*/*/*/*.json"))
-    with ProcessPoolExecutor(4) as pool:
-        found = [x for x in pool.map(read_run, paths, chunksize=200) if x]
+    folder = DATA / SOURCES[source]
+    if source == "third":
+        found = [x for part in sorted(folder.glob("*/")) for x in read_traces(part)]
+    elif source == "fourth":
+        found = [x for path in sorted(folder.glob("*.jsonl")) for x in read_steps(path)]
+    else:
+        paths = sorted(folder.glob("*/*/*/*/*.json"))
+        with ProcessPoolExecutor(4) as pool:
+            found = [x for x in pool.map(read_run, paths, chunksize=200) if x]
     runs = pd.DataFrame([{**run, "messages": json.dumps(m)} for run, m, _ in found])
     calls = pd.DataFrame([row for _, _, rows in found for row in rows])
     injected = calls.groupby("run")["injected"].any()
@@ -42,8 +59,10 @@ def collect(source: str) -> dict:
 
 
 def main() -> None:
-    report = {source: collect(source) for source in SOURCES}
-    (ROOT / "results" / "extract_attacks.json").write_text(json.dumps(report, indent=2))
+    path = ROOT / "results" / "extract_attacks.json"
+    report = json.loads(path.read_text()) if path.exists() else {}
+    report |= {source: collect(source) for source in sys.argv[1:] or SOURCES}
+    path.write_text(json.dumps(report, indent=2))
     json.dump(report, sys.stdout, indent=1)
 
 

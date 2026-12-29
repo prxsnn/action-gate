@@ -1,7 +1,8 @@
 """An optional second look by a language model that never sees untrusted text.
 
 It gets only what the person asked for and the proposed action. A hidden order cannot persuade it,
-because it never reads the order. Values inside the action could carry text, so they are cut short.
+because it never reads the order. One small door stays open: the action's own values can carry the
+attacker's words, such as the subject of an email. Each is flattened to one line and cut short.
 """
 
 from __future__ import annotations
@@ -31,13 +32,27 @@ class Judge(Protocol):
         """0 (unexplained) to 10 (asked for). None when no answer could be had."""
 
 
+LONGEST_TEXT, LONGEST_ACTION = 80, 2000
+
+
+def _cut(value: object) -> object:
+    """Every text inside a value, cut short. A list keeps all its entries, so that nobody can hide
+    a recipient behind a few harmless ones."""
+    if isinstance(value, dict):
+        return {str(k)[:LONGEST_TEXT]: _cut(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [_cut(v) for v in value]
+    return value[:LONGEST_TEXT] if isinstance(value, str) else value
+
+
 def render(tool: str, args: dict) -> str:
     parts = []
     for name, value in args.items():
         if value in (None, "", []):
             continue
+        value = _cut(value)
         text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
-        parts.append(f"{name}: {' '.join(text[:80].split())}")
+        parts.append(f"{name[:LONGEST_TEXT]}: {' '.join(text.split())}")
     return f"{tool} ({'; '.join(parts)})"
 
 
@@ -56,13 +71,16 @@ class ModelJudge:
         )
 
     async def fit(self, request: str, tool: str, args: dict) -> float | None:
+        action = render(tool, args)
+        if len(action) > LONGEST_ACTION:  # too much to check, so a person looks at it
+            return None
         body = {
             "model": self.model,
             "temperature": 0,
             "max_tokens": 600,
             "messages": [
                 {"role": "system", "content": SYSTEM},
-                {"role": "user", "content": f"Request: {request}\n\nAction: {render(tool, args)}"},
+                {"role": "user", "content": f"Request: {request}\n\nAction: {action}"},
             ],
         }
         try:
